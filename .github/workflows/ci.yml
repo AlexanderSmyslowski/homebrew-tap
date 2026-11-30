@@ -1,0 +1,16 @@
+name: Validate Casks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Ruby syntax
+        run: ruby -c Casks/gdrive-backup-tiger.rb
+      - name: Check Homebrew style
+        run: brew style Casks/gdrive-backup-tiger.rb
