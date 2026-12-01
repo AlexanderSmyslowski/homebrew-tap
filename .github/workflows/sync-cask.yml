@@ -1,0 +1,100 @@
+name: Sync Cask with Release
+
+on:
+  schedule:
+    # Check for new GDrive Backup Tiger releases every 6 hours
+    - cron: '17 */6 * * *'
+  repository_dispatch:
+    types: [gdrive-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 2.12.0). Leave empty to use latest release.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-cask
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check latest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      needs_update: ${{ steps.compare.outputs.needs_update }}
+      version: ${{ steps.compare.outputs.version }}
+
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+
+      - name: Compare latest upstream release with cask version
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ github.event.inputs.version || github.event.client_payload.version || '' }}
+        run: |
+          current="$(awk -F'"' '/^[[:space:]]*version[[:space:]]+"/ { print $2; exit }' Casks/gdrive-backup-tiger.rb)"
+          if [[ -n "$INPUT_VERSION" ]]; then
+            target="${INPUT_VERSION#v}"
+          else
+            tag="$(curl -fsSL --retry 3 \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/AlexanderSmyslowski/gdrive-tiger-backup/releases/latest" \
+              | jq -r '.tag_name // empty')"
+            target="${tag#v}"
+          fi
+
+          if [[ ! "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected target release version: ${target}" >&2
+            exit 1
+          fi
+
+          echo "Current cask version: ${current}"
+          echo "Latest upstream release: ${target}"
+
+          if [[ "$target" == "$current" ]]; then
+            echo "needs_update=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "needs_update=true" >>"$GITHUB_OUTPUT"
+            echo "version=${target}" >>"$GITHUB_OUTPUT"
+          fi
+
+  update:
+    name: Update and validate cask
+    needs: check
+    if: needs.check.outputs.needs_update == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out tap
+        uses: actions/checkout@v4
+
+      - name: Update cask from official SHA256SUMS.txt
+        env:
+          TARGET_VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          ./scripts/update-cask.sh "$TARGET_VERSION"
+          ruby -c Casks/gdrive-backup-tiger.rb
+          brew style Casks/gdrive-backup-tiger.rb
+
+      - name: Commit and push updated cask
+        env:
+          TARGET_VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/gdrive-backup-tiger.rb
+          if git diff --cached --quiet; then
+            echo "No cask changes to commit."
+            exit 0
+          fi
+          git commit -m "Update gdrive-backup-tiger to v${TARGET_VERSION}"
+          git push origin main
