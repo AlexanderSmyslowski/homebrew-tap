@@ -1,6 +1,6 @@
 cask "gdrive-backup-tiger" do
-  version "2.11.3"
-  sha256 "288daf1d21245eeb6e5e89ca788c41ef15db906a44b3508cfb48c92189405734"
+  version "2.11.4"
+  sha256 "ff549b6c40a72ebde59bc1f24ccd1a10613bdb769d7636315139ecd58b3d0f21"
 
   url "https://github.com/AlexanderSmyslowski/gdrive-tiger-backup/releases/download/v#{version}/GDrive-Backup-Tiger-#{version}.pkg"
   name "GDrive Backup Tiger"
