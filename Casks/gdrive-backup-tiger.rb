@@ -28,15 +28,14 @@ cask "gdrive-backup-tiger" do
     "~/.config/gdrive-tiger-backup",
     "~/Library/LaunchAgents/com.commcats.gdrivebackup.plist",
     "~/Library/LaunchAgents/com.commcats.gdrivebackup.schedule.plist",
-    "~/Library/Logs/gdrive-backup*.log",
     "~/Library/Logs/gdrive-backup.lock",
+    "~/Library/Logs/gdrive-backup.log",
+    "~/Library/Logs/gdrive-backup.log.1.gz",
     "~/Library/Preferences/com.commcats.gdrivebackup.tiger.plist",
   ]
 
   caveats <<~EOS
     Releases are not yet signed with an Apple Developer ID.
-    Until notarized builds ship, install with:
-      brew install --cask --no-quarantine alexandersmyslowski/tap/gdrive-backup-tiger
-    or allow the package under System Settings › Privacy & Security.
+    If macOS blocks the package, review it in System Settings › Privacy & Security.
   EOS
 end

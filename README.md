@@ -6,16 +6,16 @@ Official Homebrew tap for [GDrive Backup Tiger](https://github.com/AlexanderSmys
 
 ```bash
 brew tap alexandersmyslowski/tap
-brew install --cask --no-quarantine gdrive-backup-tiger
+brew install --cask gdrive-backup-tiger
 ```
 
 Or in a single command:
 
 ```bash
-brew install --cask --no-quarantine alexandersmyslowski/tap/gdrive-backup-tiger
+brew install --cask alexandersmyslowski/tap/gdrive-backup-tiger
 ```
 
-> **Note:** `--no-quarantine` is only needed while releases are unsigned. Once Apple Developer ID notarization is enabled, plain `brew install --cask alexandersmyslowski/tap/gdrive-backup-tiger` works without extra flags.
+> If macOS blocks the unsigned package, review it in System Settings › Privacy & Security.
 
 ## Upgrade & Uninstall
 

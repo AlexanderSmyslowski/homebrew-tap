@@ -14,7 +14,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: sync-cask
@@ -32,6 +32,8 @@ jobs:
     steps:
       - name: Check out tap
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Compare latest upstream release with cask version
         id: compare
@@ -39,7 +41,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ github.event.inputs.version || github.event.client_payload.version || '' }}
         run: |
-          current="$(awk -F'"' '/^[[:space:]]*version[[:space:]]+"/ { print $2; exit }' Casks/gdrive-backup-tiger.rb)"
           if [[ -n "$INPUT_VERSION" ]]; then
             target="${INPUT_VERSION#v}"
           else
@@ -51,23 +52,16 @@ jobs:
             target="${tag#v}"
           fi
 
-          if [[ ! "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Unexpected target release version: ${target}" >&2
-            exit 1
-          fi
-
-          echo "Current cask version: ${current}"
-          echo "Latest upstream release: ${target}"
-
-          if [[ "$target" == "$current" ]]; then
-            echo "needs_update=false" >>"$GITHUB_OUTPUT"
-          else
-            echo "needs_update=true" >>"$GITHUB_OUTPUT"
-            echo "version=${target}" >>"$GITHUB_OUTPUT"
+          needs_update="$(./scripts/update-cask.sh --check "$target")"
+          echo "needs_update=$needs_update" >>"$GITHUB_OUTPUT"
+          if [[ "$needs_update" == "true" ]]; then
+            echo "version=$target" >>"$GITHUB_OUTPUT"
           fi
 
   update:
     name: Update and validate cask
+    permissions:
+      contents: write
     needs: check
     if: needs.check.outputs.needs_update == 'true'
     runs-on: macos-latest
@@ -76,6 +70,8 @@ jobs:
     steps:
       - name: Check out tap
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Update cask from official SHA256SUMS.txt
         env:
