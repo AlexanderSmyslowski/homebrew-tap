@@ -1,6 +1,6 @@
 cask "gdrive-backup-tiger" do
-  version "2.11.4"
-  sha256 "ff549b6c40a72ebde59bc1f24ccd1a10613bdb769d7636315139ecd58b3d0f21"
+  version "2.12.0"
+  sha256 "66c5db4e30f299f93903323a6f4df7d3b55abe32c272f68a5f670647cd24e7c0"
 
   url "https://github.com/AlexanderSmyslowski/gdrive-tiger-backup/releases/download/v#{version}/GDrive-Backup-Tiger-#{version}.pkg"
   name "GDrive Backup Tiger"
@@ -33,9 +33,4 @@ cask "gdrive-backup-tiger" do
     "~/Library/Logs/gdrive-backup.log.1.gz",
     "~/Library/Preferences/com.commcats.gdrivebackup.tiger.plist",
   ]
-
-  caveats <<~EOS
-    Releases are not yet signed with an Apple Developer ID.
-    If macOS blocks the package, review it in System Settings › Privacy & Security.
-  EOS
 end

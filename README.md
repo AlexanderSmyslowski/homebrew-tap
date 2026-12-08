@@ -15,8 +15,6 @@ Or in a single command:
 brew install --cask alexandersmyslowski/tap/gdrive-backup-tiger
 ```
 
-> If macOS blocks the unsigned package, review it in System Settings › Privacy & Security.
-
 ## Upgrade & Uninstall
 
 ```bash
